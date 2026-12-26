@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyjadacze – animacje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;700&family=Lilita+One&family=Nunito:wght@500;700;800;900&family=Roboto:wght@400;500&family=Anton&family=Bebas+Neue&family=VT323&family=DM+Sans:wght@600;700;800&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14110c;--panel:#1d1912;--panel2:#272118;--line:#3a3124;--ink:#f6f0e4;--mute:#b3a68e;--acc:#c6f24e;--acc2:#ffd23f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:800 18px "Baloo 2",sans-serif;display:flex;align-items:center;gap:9px}
+.logo i{width:24px;height:24px;border-radius:7px;background:var(--acc);display:block}
+.exp{margin-left:auto;font-size:12.5px;color:var(--mute);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.exp b{color:var(--acc2)}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr) 320px;height:calc(100vh - 56px)}
+.list{border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 12px;font-weight:800}
+.item small{color:var(--mute);font-weight:600;white-space:nowrap}
+.item.on{background:var(--acc);color:#1a1606;border-color:transparent}.item.on small{color:#3b3410}
+.stage{display:flex;flex-direction:column;min-height:0;padding:14px;gap:10px}
+.view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#2a241b 0 25%,#221d15 0 50%) 0 0/24px 24px;border-radius:12px;overflow:hidden}
+canvas#cv{max-width:100%;max-height:100%;display:block}
+.bar{display:flex;align-items:center;gap:10px}
+.bar input[type=range]{flex:1;accent-color:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:800}
+.btn.pri{background:var(--acc);color:#1a1606;border-color:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.tm{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12.5px;min-width:96px;text-align:right}
+.props{border-left:1px solid var(--line);overflow:auto;padding:14px}
+.props h3{margin:0 0 4px;font:800 15px "Baloo 2",sans-serif}
+.hint{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f label{font-size:12px;color:var(--mute);font-weight:700}
+.f input[type=text],.f input[type=number],.f textarea,.f select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px}
+.f textarea{min-height:76px;resize:vertical}
+.f.row{flex-direction:row;align-items:center;gap:8px}
+.f input[type=color]{width:46px;height:34px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+.ex{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.prog{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw;z-index:9}
+.dead{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:8px;text-align:center;padding:20px}
+.dead h1{font:800 28px "Baloo 2",sans-serif;margin:0}
+.rec{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;cursor:none}
+.rec canvas{width:100vw;height:100vh;object-fit:contain;display:block}
+.rec .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 120px "Baloo 2",sans-serif;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
+.rec .esc{position:absolute;top:10px;right:14px;font-size:12px;color:#fff9;background:#0006;padding:4px 10px;border-radius:99px;transition:opacity .4s}
+.recbox{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+@media (max-width:900px){.wrap{display:block;height:auto}.list{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.item{flex:none}.view{height:56vw;flex:none}.props{border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<div id="app" hidden>
+<div class="top"><div class="logo"><i></i>Wyjadacze · animacje</div><div class="exp" id="exp"></div></div>
+<div class="wrap">
+<nav class="list" id="list" aria-label="Animacje"></nav>
+<main class="stage"><div class="view"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div class="bar"><button class="btn" id="play">▶ Odtwórz</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Czas"><span class="tm" id="tm"></span></div></main>
+<aside class="props" id="props"></aside>
+</div></div>
+<div class="dead" id="dead" hidden><h1>Link wygasł</h1><p class="hint">Ta strona była dostępna do 28 grudnia 2026, godz. 17:40.</p></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="rec" id="rec" hidden><canvas id="rcv"></canvas><div class="cd" id="rcd"></div><div class="esc" id="resc">Esc / kliknij – wyjście</div></div>
+<script src="engine.js"></script><script src="mp4-muxer.js"></script>
+<script>
+const EXP = Date.parse('2026-12-28T17:40:00+01:00');
+const ANIMS = [{"bg": "transparent", "dur": 4, "fps": 30, "h": 1080, "layers": [{"dur": 4, "hidden": false, "id": "fc9khn1txjb", "inA": "none", "kind": "wyIntro", "name": "Intro / stinger z logo (4 s)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "band": "#defa3d", "bg": "#161312", "bodyFont": "Geom", "crumbs": true, "dim": "#5e5851", "font": "Anton", "fullBg": true, "logoCol": "#fff2d8", "outline": false, "panel": "#161312", "red": "#ff4152", "size": 1300, "skin": "wyjadacze", "sparkles": false, "sygCol": "#defa3d", "tagline": "", "text": "#fff2d8"}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Intro / stinger z logo (4 s)", "rev": "9b0ptbo1n2g", "updated": 1797429381640, "w": 1920, "id": "n912wsatxjb"}, {"bg": "transparent", "dur": 0.8, "fps": 30, "h": 1080, "layers": [{"dur": 0.8, "hidden": false, "id": "2aajtnatzvq", "inA": "none", "kind": "wyTrans", "name": "Przejście z logo (≤1 s)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "band": "#ff4152", "bg": "#161312", "bodyFont": "Geom", "crumbs": true, "dim": "#5e5851", "font": "Anton", "logoCol": "#fff2d8", "mark": "sygnet", "outline": false, "panel": "#161312", "red": "#ff4152", "size": 520, "skin": "wyjadacze", "sygCol": "#ff4152", "text": "#fff2d8"}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Przejście z logo (≤1 s)", "rev": "924lukfwsrk", "updated": 1797427476128, "w": 1920, "id": "6tmm250tzvq"}, {"bg": "#ff0000", "dur": 22, "fps": 30, "h": 1080, "layers": [{"dur": 25, "hidden": false, "id": "s9jzcey5gjl", "inA": "none", "kind": "wyTitle", "name": "Napis na środku – loop (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "bg": "#161312", "bodyFont": "Geom", "bounce": 26, "chomp": true, "dim": "#5e5851", "font": "logo", "intro": false, "msg": "W DZISIEJSZYM ODCINKU", "outline": false, "period": 1, "red": "#ff4152", "shadow": true, "size": 150, "skin": "wyjadacze", "sygCol": "#defa3d", "text": "#fff2d8", "txtCol": "#defa3d", "wave": 0.12}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Napis na środku – loop (Wyjadacze)", "rev": "yiujsis6pfs", "updated": 1797432977224, "w": 1920, "id": "dmeqb275gjl"}, {"bg": "#1100ff", "dur": 30, "fps": 30, "h": 1080, "layers": [{"dur": 29.96666666666667, "hidden": false, "id": "l8ol3h7jgr8", "inA": "none", "kind": "wyHead", "name": "Tytuł na środek (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "bg": "#161312", "bodyFont": "Geom", "crumbs": true, "dim": "#5e5851", "font": "logo", "idle": true, "maxW": 1700, "msg": "CAŁY PRZEPIS\nW *PIERWSZYM FILMIE*", "outline": false, "red": "#ff4152", "shadow": true, "size": 170, "skin": "wyjadacze", "stagger": 0.035, "sub": "", "sygCol": "#defa3d", "text": "#fff2d8", "txtCol": "#fff2d8"}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Tytuł na środek (Wyjadacze)", "rev": "thzskna89rj", "updated": 1797844556143, "w": 1920, "id": "tdwnnncjgr8"}, {"bg": "transparent", "dur": 9.3, "fps": 30, "h": 1080, "layers": [{"dur": 9.166666666666668, "hidden": false, "id": "hm8i2iasfmm", "inA": "none", "kind": "wyList", "name": "Przyprawy", "opacity": 1, "outA": "none", "p": {"accent": "#d50c32", "bodyFont": "Geom", "card": "#fff2d8", "font": "Boldonse", "hi": "#defa3d", "ink": "#161312", "items": "Sebastian | 5 szt\nSeler | 500mg", "numbers": true, "shadow": true, "skin": "wyjadacze", "stagger": 0.22, "title": "Barszcz", "upper": true, "width": 880}, "rot": 0, "scale": 0.6288445673325949, "start": 0, "type": "tpl", "x": 0.18099187618033902, "y": 0.48202424751228423}], "name": "Skład (lista składników)", "rev": "h3v6mookt4g", "updated": 1797443712880, "w": 1920, "id": "1qut709sfml"}, {"bg": "transparent", "dur": 4, "fps": 30, "h": 1080, "layers": [{"dur": 4, "hidden": false, "id": "2wa8dbhsfmm", "inA": "none", "kind": "wyItem", "name": "Składnik (pojedynczy pasek)", "opacity": 1, "outA": "none", "p": {"accent": "#d50c32", "amount": "2 szt", "bodyFont": "Geom", "card": "#fff2d8", "font": "Boldonse", "hi": "#defa3d", "ink": "#161312", "name": "jabłka", "note": "kwasne", "photo": "", "shadow": true, "skin": "wyjadacze", "upper": false}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Składnik (pojedynczy pasek)", "rev": "1gtxmh8k116", "updated": 1797431919162, "w": 1920, "id": "fwd8akusfmm"}, {"bg": "#0011ff", "dur": 9, "fps": 30, "h": 1080, "layers": [{"dur": 8.9, "hidden": false, "id": "7pv61lawfao", "inA": "none", "kind": "wyStep", "name": "Krok gotowania (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "bg": "#161312", "bodyFont": "Geom", "cps": 30, "dim": "#5e5851", "font": "Anton", "highlight": true, "label": "", "maxW": 1100, "msg": "Przygotowanie anty-pierogów z musem z sera koziego", "outline": false, "red": "#ff4152", "skin": "wyjadacze", "step": 5, "text": "#fff2d8", "typing": true, "upper": false}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Krok gotowania (Wyjadacze)", "rev": "v0rnh9mdee6", "updated": 1797433289502, "w": 1920, "id": "67spkvcwfao"}, {"bg": "transparent", "dur": 4.7, "fps": 30, "h": 1080, "layers": [{"dur": 4.7, "hidden": false, "id": "ci8lpi90kz0", "inA": "none", "kind": "wyBite", "name": "Gryzy (ocena)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "bg": "#161312", "bodyFont": "Geom", "crown": true, "crumbs": true, "dim": "#5e5851", "font": "Anton", "max": 5, "outline": false, "red": "#ff4152", "score": 1, "showNumber": true, "skin": "wyjadacze", "sparkles": true, "stagger": 0.16, "text": "#fff2d8"}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Gryzy (ocena)", "rev": "t7iwlzkthll", "updated": 1797487787865, "w": 1920, "id": "l25j7990kz0"}, {"bg": "#0062ff", "dur": 4.2, "fps": 30, "h": 1080, "layers": [{"dur": 4.2, "hidden": false, "id": "1nxtqvgxfbl", "inA": "none", "kind": "wyLoc", "name": "Lokalizacja (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "addr": "Kuchnia", "bg": "#161312", "bodyFont": "Geom", "cps": 26, "dim": "#5e5851", "font": "Boldonse", "name": "Mieszkanie Maćka", "outline": false, "red": "#ff4152", "skin": "wyjadacze", "tag": "Warszawa", "text": "#fff2d8", "typing": true, "upper": false}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Lokalizacja (Wyjadacze)", "rev": "bxy2sqcmek1", "updated": 1797432030001, "w": 1920, "id": "x1yazvvxfbl"}, {"bg": "#00ff00", "dur": 4.7, "fps": 30, "h": 1080, "layers": [{"dur": 4.7, "hidden": false, "id": "3ywp7f4sfmm", "inA": "none", "kind": "wyInsta", "name": "Instagram (profil + obserwuj)", "opacity": 1, "outA": "none", "p": {"accent": "#d50c32", "avatar": "img/da08ccc3cf5dfbdacf5bbfb90017b7b2.jpg", "bodyFont": "Geom", "btn": "Obserwuj", "btnDone": "Obserwujesz", "card": "#fff2d8", "cps": 22, "font": "Boldonse", "handle": "@maciek.pela", "hi": "#defa3d", "ink": "#161312", "label": "INSTAGRAM", "shadow": true, "showBtn": true, "showCursor": true, "skin": "wyjadacze", "typing": true}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Instagram @maciek.pela", "rev": "o48kce9ddbf", "updated": 1797426569643, "w": 1920, "id": "33yonbksfmm"}, {"bg": "transparent", "dur": 4.7, "fps": 30, "h": 1080, "layers": [{"dur": 4.7, "hidden": false, "id": "c3urdivsfmm", "inA": "none", "kind": "wyInsta", "name": "Instagram (profil + obserwuj)", "opacity": 1, "outA": "none", "p": {"accent": "#d50c32", "avatar": "img/4729e6a6d94746f0b6be6bb22736b529.jpg", "bodyFont": "Geom", "btn": "Obserwuj", "btnDone": "Obserwujesz", "card": "#fff2d8", "cps": 22, "font": "Boldonse", "handle": "@nie_czytelny_", "hi": "#defa3d", "ink": "#161312", "label": "INSTAGRAM", "shadow": true, "showBtn": true, "showCursor": true, "skin": "wyjadacze", "typing": true}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Instagram @nie_czytelny_", "rev": "uxpenh4cbh3", "updated": 1797426520599, "w": 1920, "id": "r0jntcwsfmm"}, {"bg": "transparent", "dur": 4.6, "fps": 30, "h": 1080, "layers": [{"dur": 4.6, "hidden": false, "id": "j7ctit28ub5", "inA": "none", "kind": "wySub", "name": "Subskrybuj (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "avatar": "", "bell": true, "bg": "#161312", "bodyFont": "Geom", "btn": "SUBSKRYBUJ", "btnDone": "SUBSKRYBUJESZ", "dim": "#5e5851", "font": "Anton", "name": "Wyjadacze", "outline": false, "red": "#ff4152", "showCursor": true, "skin": "wyjadacze", "subs": "128 tys. subskrybentów", "text": "#fff2d8"}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Subskrybuj (Wyjadacze)", "rev": "j2gavmy8ub5", "updated": 1797426358385, "w": 1920, "id": "g4vu6j48ub5"}, {"bg": "transparent", "dur": 3.8, "fps": 30, "h": 1080, "layers": [{"dur": 3.8, "hidden": false, "id": "vhigrkf8qso", "inA": "none", "kind": "wyLike", "name": "Łapka w górę (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "bg": "#161312", "bodyFont": "Geom", "crumbs": true, "dim": "#5e5851", "font": "Anton", "from": 0, "label": "ZOSTAW ŁAPKĘ", "outline": false, "red": "#ff4152", "showCount": true, "showCursor": true, "skin": "wyjadacze", "text": "#fff2d8", "to": 1200}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Łapka w górę (Wyjadacze)", "rev": "lcx98hh8qso", "updated": 1797426353832, "w": 1920, "id": "isp87cx8qso"}, {"bg": "transparent", "dur": 6.6, "fps": 30, "h": 1080, "layers": [{"dur": 6.6, "hidden": false, "id": "o48g5na8wnd", "inA": "none", "kind": "wyComment", "name": "Komentarz (Wyjadacze)", "opacity": 1, "outA": "none", "p": {"accent": "#defa3d", "avatar": "img/95d3f0201664953c7e61cb35e5ceac23.jpg", "bg": "#161312", "bodyFont": "Geom", "cps": 30, "dim": "#5e5851", "font": "Anton", "from": 0, "heart": true, "msg": "lepienie pierogów jest passe", "name": "@glodny_widz", "outline": false, "red": "#ff4152", "skin": "wyjadacze", "text": "#fff2d8", "time": "2 min temu", "to": 1249, "typing": true, "width": 1100}, "rot": 0, "scale": 1, "start": 0, "type": "tpl", "x": 0.5, "y": 0.5}], "name": "Komentarz (Wyjadacze)", "rev": "jlu1fdhf5yx", "updated": 1797433371897, "w": 1920, "id": "kjuh78r8wnd"}];
+const $ = s => document.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+let toastT; function toast(m, ms = 3200) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
+function killIfExpired() { if (Date.now() >= EXP) { const a = $('#app'); if (a) a.remove(); $('#dead').hidden = false; return true; } return false; }
+const A = ANIMS.map(clone); let cur = 0, t = 0, playing = false, last = 0, downloads = null, busy = false;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const fmtT = s => s.toFixed(2).replace('.', ',') + ' s';
+function setPlay(v) { playing = v; $('#play').textContent = v ? '❚❚ Pauza' : '▶ Odtwórz'; }
+function renderList() {
+  const L = $('#list'); L.textContent = '';
+  A.forEach((a, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur ? ' on' : ''); const n = document.createElement('span'); n.textContent = a.name; const d = document.createElement('small'); d.textContent = a.dur.toFixed(1) + ' s'; b.append(n, d); b.onclick = () => select(i); L.append(b); });
+}
+async function select(i) { if (killIfExpired()) return; cur = i; t = 0; setPlay(false); renderList(); const a = A[cur]; cv.width = a.w; cv.height = a.h; renderProps(); draw(); try { await Engine.ready(a, {}); } catch (e) {} draw(); }
+function draw() { if (!A[cur] || !$('#app')) return; const a = A[cur]; Engine.render(ctx, a, t, { env: {} }); $('#scrub').value = Math.round(t / a.dur * 1000); $('#tm').textContent = fmtT(t) + ' / ' + fmtT(a.dur); }
+function loop(ts) { if (playing) { const a = A[cur]; t += Math.min(0.1, (ts - last) / 1000); if (t >= a.dur) t = 0; draw(); } last = ts; requestAnimationFrame(loop); }
+$('#play').onclick = () => setPlay(!playing);
+$('#scrub').oninput = e => { setPlay(false); t = e.target.value / 1000 * A[cur].dur; draw(); };
+function field(L, T, f) {
+  const p = L.p, box = document.createElement('div'); box.className = 'f';
+  const lab = document.createElement('label'); lab.textContent = f.l; const id = 'f_' + L.id + '_' + f.k; lab.htmlFor = id;
+  const val = p[f.k] !== undefined ? p[f.k] : T.defaults[f.k];
+  let el;
+  if (f.t === 'textarea' || f.t === 'text') { el = document.createElement(f.t === 'text' ? 'input' : 'textarea'); if (f.t === 'text') el.type = 'text'; el.value = val ?? ''; el.oninput = () => { p[f.k] = el.value; draw(); }; }
+  else if (f.t === 'num') { el = document.createElement('input'); el.type = 'number'; if (f.min != null) el.min = f.min; if (f.max != null) el.max = f.max; if (f.step != null) el.step = f.step; el.value = val ?? 0; el.oninput = () => { const v = parseFloat(el.value); if (!isNaN(v)) { p[f.k] = v; draw(); } }; }
+  else if (f.t === 'color' || f.t === 'bool') {
+    box.className = 'f row'; el = document.createElement('input'); el.id = id;
+    if (f.t === 'color') { el.type = 'color'; el.value = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000'; el.oninput = () => { p[f.k] = el.value; draw(); }; }
+    else { el.type = 'checkbox'; el.checked = !!val; el.onchange = () => { p[f.k] = el.checked; draw(); }; }
+    box.append(el, lab); return box;
+  }
+  else if (f.t === 'select') { el = document.createElement('select'); (f.o || []).map(x => Array.isArray(x) ? x : [x, x]).forEach(([v, n]) => { const o = document.createElement('option'); o.value = v; o.textContent = n; el.append(o); }); el.value = val; el.onchange = () => { p[f.k] = el.value; draw(); }; }
+  else return null;
+  el.id = id; box.append(lab, el); return box;
+}
+function renderProps() {
+  const P = $('#props'); P.textContent = ''; const a = A[cur];
+  const h = document.createElement('h3'); h.textContent = a.name;
+  const hint = document.createElement('p'); hint.className = 'hint'; hint.textContent = 'Możesz zmienić teksty i kolory tej animacji, a potem ją pobrać. Zmiany nie zapisują się po odświeżeniu strony.';
+  P.append(h, hint);
+  a.layers.filter(L => L.type === 'tpl' && Engine.TPL[L.kind]).forEach(L => { const T = Engine.TPL[L.kind]; L.p = L.p || {}; (T.fields || []).forEach(f => { if (f.k === 'skin') return; const el = field(L, T, f); if (el) P.append(el); }); });
+  const ex = document.createElement('div'); ex.className = 'ex';
+  ex.innerHTML = '<h3>Pobierz</h3><div class="f"><label for="xFmt">Format</label><select id="xFmt"><option value="mp4">MP4 (H.264)</option><option value="mov">MOV z przezroczystością</option><option value="png">Sekwencja PNG z przezroczystością (.zip)</option></select></div><div class="f"><label for="xBg">Tło</label><select id="xBg"><option value="#00ff00">Zielone (green screen)</option><option value="#000000">Czarne</option><option value="transparent">Przezroczyste (MOV / PNG)</option></select></div><div class="f"><label for="xSc">Rozdzielczość</label><select id="xSc"><option value="1">100% (' + a.w + '×' + a.h + ')</option><option value="0.5">50%</option></select></div><div class="prog" id="xProg" hidden><i></i></div><p class="hint" id="xInfo" aria-live="polite"></p><button class="btn pri" id="xGo">Eksportuj</button> <button class="btn" id="xAgain" hidden>Pobierz ponownie</button>';
+  P.append(ex);
+  const rb = document.createElement('div'); rb.className = 'recbox';
+  rb.innerHTML = '<h3>🎥 Tryb nagrywania ekranu</h3><p class="hint">Jeśli pobieranie jest zablokowane: animacja odpali się na cały ekran na jednolitym tle, bez żadnych przycisków. Włącz nagrywanie ekranu (Windows: Win+Alt+R lub OBS, Mac: Cmd+Shift+5), kliknij „Start” i nagraj.</p><div class="f"><label for="rBg">Tło do nagrania</label><select id="rBg"><option value="#00ff00">Zielone (green screen)</option><option value="#0000ff">Niebieskie (blue screen)</option><option value="#000000">Czarne</option></select></div><div class="f row"><input type="checkbox" id="rLoop"><label for="rLoop">Odtwarzaj w pętli</label></div><button class="btn pri" id="rGo">Start nagrywania</button>';
+  P.append(rb);
+  $('#rGo').onclick = () => startRec($('#rBg').value, $('#rLoop').checked);
+  const sync = () => { const f = $('#xFmt').value, bg = $('#xBg'), tr = bg.querySelector('option[value=transparent]'); tr.disabled = f === 'mp4'; if (f === 'mp4' && bg.value === 'transparent') bg.value = '#00ff00'; if (f !== 'mp4') bg.value = 'transparent'; };
+  $('#xFmt').onchange = sync;
+  if (typeof VideoEncoder === 'undefined') { $('#xFmt').querySelector('option[value=mp4]').disabled = true; $('#xFmt').value = 'png'; }
+  sync();
+  let lastFile = null; $('#xAgain').onclick = () => lastFile && giveFile(lastFile.blob, lastFile.name);
+  $('#xGo').onclick = async () => {
+    if (killIfExpired() || busy) return; busy = true; const go = $('#xGo'); go.disabled = true; setPlay(false);
+    const a = clone(A[cur]), fmtv = $('#xFmt').value, bgv = $('#xBg').value, sc = +$('#xSc').value, W = even(a.w * sc), H = even(a.h * sc);
+    $('#xProg').hidden = false; const bar = $('#xProg i'), prog = p => bar.style.width = (p * 100).toFixed(1) + '%', cancel = { v: false };
+    $('#xInfo').textContent = 'Renderuję…';
+    try {
+      let blob, name;
+      if (fmtv === 'mp4') { blob = await encodeMp4(a, W, H, bgv, prog, cancel); name = slug(a.name) + '.mp4'; }
+      else if (fmtv === 'mov') { blob = await encodeMov(a, W, H, bgv, prog, cancel); name = slug(a.name) + '.mov'; }
+      else { blob = await encodePng(a, W, H, bgv, prog, cancel); name = slug(a.name) + '_png.zip'; }
+      prog(1); lastFile = { blob, name }; $('#xInfo').textContent = 'Gotowe: ' + name + ' · ' + (blob.size / 1048576).toFixed(1) + ' MB'; $('#xAgain').hidden = false;
+      await giveFile(blob, name);
+    } catch (e) { console.warn(e); $('#xInfo').textContent = 'Błąd eksportu: ' + (e && e.message || e); }
+    finally { busy = false; go.disabled = false; }
+  };
+}
+/* ---- eksport ---- */
+function crcTable() { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; }
+const CRC = crcTable();
+function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function makeZip(files) {
+  const parts = [], cd = []; let off = 0;
+  const enc = new TextEncoder();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cd.push(c.buffer, name);
+    off += 30 + name.length + sz;
+  }
+  const cdSize = cd.reduce((s, p) => s + (p.byteLength || p.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, e.buffer], { type: 'application/zip' });
+}
+const slug = s => (String(s || 'animacja').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'animacja');
+const even = n => Math.max(2, Math.round(n / 2) * 2);
+async function pickCodec(W, H, fps, bitrate) {
+  const list = ['avc1.640034', 'avc1.640033', 'avc1.640032', 'avc1.64002A', 'avc1.640028', 'avc1.4D4034', 'avc1.4D0028', 'avc1.42E034', 'avc1.42E01F'];
+  for (const codec of list) {
+    try { const s = await VideoEncoder.isConfigSupported({ codec, width: W, height: H, bitrate, framerate: fps }); if (s.supported) return codec; } catch (e) {}
+  }
+  return null;
+}
+const nextFrame = () => new Promise(r => setTimeout(r, 0));
+async function encodeMp4(a, W, H, bg, prog, cancel) {
+  const hasVid = a.layers.some(l => l.type === 'video');
+  const fps = a.fps, frames = Math.max(1, Math.round(a.dur * fps));
+  const bitrate = Math.max(4e6, Math.min(40e6, Math.round(W * H * fps * 0.14)));
+  const codec = await pickCodec(W, H, fps, bitrate);
+  if (!codec) throw new Error('Ta przeglądarka nie potrafi zakodować H.264 w tej rozdzielczości. Spróbuj Chrome/Edge albo 50%.');
+  const target = new Mp4Muxer.ArrayBufferTarget();
+  const muxer = new Mp4Muxer.Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+  let err = null;
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; } });
+  enc.configure({ codec, width: W, height: H, bitrate, framerate: fps, avc: { format: 'avc' } });
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const env = { avatar: null };
+  for (let i = 0; i < frames; i++) {
+    if (cancel.v) { enc.close(); throw new Error('cancel'); }
+    if (err) throw err;
+    if (hasVid) await Engine.seekVideos(a, i / fps);
+    Engine.render(ctx, a, i / fps, { bg, env });
+    const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+    enc.encode(vf, { keyFrame: i % (fps * 2) === 0 }); vf.close();
+    while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 4));
+    if (i % 3 === 0) { prog(i / frames); await nextFrame(); }
+  }
+  await enc.flush(); enc.close();
+  if (err) throw err;
+  muxer.finalize();
+  return new Blob([target.buffer], { type: 'video/mp4' });
+}
+async function encodeMov(a, W, H, bg, prog, cancel) {
+  // QuickTime .mov z kodekiem PNG (32 bit, z kanałem alfa) – Premiere/After Effects czytają przezroczystość
+  const hasVid = a.layers.some(l => l.type === 'video');
+  const fps = a.fps, frames = Math.max(1, Math.round(a.dur * fps));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  const env = { avatar: null }, parts = [], sizes = [];
+  for (let i = 0; i < frames; i++) {
+    if (cancel.v) throw new Error('cancel');
+    if (hasVid) await Engine.seekVideos(a, i / fps);
+    Engine.render(ctx, a, i / fps, { bg, env });
+    const b = await new Promise(r => cv.toBlob(r, 'image/png'));
+    parts.push(b); sizes.push(b.size); prog(i / frames * 0.98);
+  }
+  const u32 = v => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255], u16 = v => [(v >> 8) & 255, v & 255];
+  const str = s => [...s].map(c => c.charCodeAt(0));
+  const box = (type, ...body) => { const b = body.flat(Infinity); return [...u32(b.length + 8), ...str(type), ...b]; };
+  const full = (type, ver, flags, ...body) => box(type, ver, (flags >> 16) & 255, (flags >> 8) & 255, flags & 255, ...body);
+  let ts = Math.round(fps), delta = 1; if (Math.abs(ts - fps) > 1e-6) { ts = Math.round(fps * 1000); delta = 1000; }
+  const dur = frames * delta;
+  const mat = [0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000].map(u32);
+  const ftyp = box('ftyp', str('qt  '), u32(0x20050300), str('qt  '));
+  const total = sizes.reduce((s, v) => s + v, 0), wide = total + 16 > 0xffffffff;
+  const mdatHdr = wide ? [...u32(1), ...str('mdat'), ...u32(Math.floor((total + 16) / 4294967296)), ...u32((total + 16) >>> 0)] : [...u32(total + 8), ...str('mdat')];
+  let off = ftyp.length + mdatHdr.length; const offs = sizes.map(s => { const o = off; off += s; return o; });
+  const co = wide ? full('co64', 0, 0, u32(frames), offs.map(o => [u32(Math.floor(o / 4294967296)), u32(o >>> 0)])) : full('stco', 0, 0, u32(frames), offs.map(u32));
+  const name = str('PNG'); const cname = [name.length, ...name, ...new Array(31 - name.length).fill(0)];
+  const stsd = full('stsd', 0, 0, u32(1), box('png ', [0, 0, 0, 0, 0, 0], u16(1), u16(0), u16(0), str('appl'), u32(0), u32(512), u16(W), u16(H), u32(72 << 16), u32(72 << 16), u32(0), u16(1), cname, u16(32), u16(0xffff)));
+  const moov = box('moov',
+    full('mvhd', 0, 0, u32(0), u32(0), u32(ts), u32(dur), u32(0x00010000), u16(0x0100), new Array(10).fill(0), mat, u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(2)),
+    box('trak',
+      full('tkhd', 0, 15, u32(0), u32(0), u32(1), u32(0), u32(dur), new Array(8).fill(0), u16(0), u16(0), u16(0), u16(0), mat, u32(W << 16), u32(H << 16)),
+      box('mdia',
+        full('mdhd', 0, 0, u32(0), u32(0), u32(ts), u32(dur), u16(0), u16(0)),
+        full('hdlr', 0, 0, str('mhlr'), str('vide'), str('appl'), u32(0), u32(0), [5, ...str('Video')]),
+        box('minf',
+          full('vmhd', 0, 1, u16(0x40), u16(0x8000), u16(0x8000), u16(0x8000)),
+          full('hdlr', 0, 0, str('dhlr'), str('alis'), str('appl'), u32(0), u32(0), [5, ...str('Alias')]),
+          box('dinf', full('dref', 0, 0, u32(1), full('alis', 0, 1))),
+          box('stbl', stsd, full('stts', 0, 0, u32(1), u32(frames), u32(delta)), full('stsc', 0, 0, u32(1), u32(1), u32(1), u32(1)), full('stsz', 0, 0, u32(0), u32(frames), sizes.map(u32)), co)))));
+  prog(1);
+  return new Blob([new Uint8Array(ftyp), new Uint8Array(mdatHdr), ...parts, new Uint8Array(moov)], { type: 'video/quicktime' });
+}
+async function encodePng(a, W, H, bg, prog, cancel) {
+  const hasVid = a.layers.some(l => l.type === 'video');
+  const fps = a.fps, frames = Math.max(1, Math.round(a.dur * fps));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  const env = { avatar: null }, files = [], base = slug(a.name);
+  for (let i = 0; i < frames; i++) {
+    if (cancel.v) throw new Error('cancel');
+    if (hasVid) await Engine.seekVideos(a, i / fps);
+    Engine.render(ctx, a, i / fps, { bg, env });
+    const b = await new Promise(r => cv.toBlob(r, 'image/png'));
+    files.push({ name: `${base}_${String(i).padStart(4, '0')}.png`, data: new Uint8Array(await b.arrayBuffer()) });
+    prog(i / frames);
+  }
+  return makeZip(files);
+}
+
+async function giveFile(blob, name) {
+  if (downloads) {
+    try { await downloads.save({ filename: name, data: blob }); toast('Zapisano: ' + name); return true; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') { toast('Anulowano zapis'); return false; }
+      if (c === 'rate_limited') { toast('Poczekaj chwilę i kliknij „Pobierz ponownie”'); return false; }
+      if (c === 'host_unavailable') { toast('Ta aplikacja nie zapisuje plików – otwórz stronę w przeglądarce', 5000); return false; }
+      if (c === 'too_large') { toast('Plik za duży – spróbuj 50% rozdzielczości'); return false; }
+      if (c === 'not_signed' || c === 'rejected_extension') toast('MOV został zablokowany – próbuję pobrać bezpośrednio. Jeśli nic się nie pobierze, wybierz PNG (.zip)', 6000);
+      else { toast('Nie udało się zapisać – kliknij „Pobierz ponownie”', 5000); return false; }
+    }
+  }
+  const url = URL.createObjectURL(blob), el = document.createElement('a'); el.href = url; el.download = name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000); return true;
+}
+
+let recState = null;
+function startRec(bg, loopIt) {
+  if (killIfExpired()) return; setPlay(false);
+  const a = A[cur], R = $('#rec'), c = $('#rcv'), x = c.getContext('2d');
+  c.width = a.w; c.height = a.h; R.style.background = bg; R.hidden = false;
+  try { (R.requestFullscreen || R.webkitRequestFullscreen || (() => {})).call(R); } catch (e) {}
+  const st = { stop: false }; recState = st;
+  const esc = $('#resc'); esc.style.opacity = 1; setTimeout(() => { if (recState === st) esc.style.opacity = 0; }, 2500);
+  const cd = $('#rcd'); let n = 3;
+  const paint = tt => { x.clearRect(0, 0, c.width, c.height); Engine.render(x, a, tt, { bg, env: {} }); };
+  const clear = () => { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); };
+  clear(); cd.textContent = n;
+  const tick = setInterval(() => {
+    if (st.stop) { clearInterval(tick); return; }
+    n--; if (n > 0) { cd.textContent = n; return; }
+    clearInterval(tick); cd.textContent = '';
+    setTimeout(() => { if (st.stop) return; let t0 = null;
+      const run = ts => { if (st.stop) return; if (t0 === null) t0 = ts; let tt = (ts - t0) / 1000;
+        if (tt >= a.dur) { if (loopIt) { t0 = ts; tt = 0; } else { paint(a.dur - 1 / (a.fps || 30)); setTimeout(() => { if (!st.stop) { clear(); } }, 1000); return; } }
+        paint(tt); requestAnimationFrame(run); };
+      requestAnimationFrame(run); }, 1000);
+  }, 1000);
+}
+function stopRec() { if (!recState) return; recState.stop = true; recState = null; $('#rec').hidden = true; $('#rcd').textContent = ''; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
+$('#rec').onclick = stopRec;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') stopRec(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && recState) { /* zostaw tryb w oknie */ } });
+function updExp() {
+  if (killIfExpired()) return;
+  const ms = EXP - Date.now(), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+  const e = $('#exp'); e.textContent = 'Link wygaśnie za '; const b = document.createElement('b'); b.textContent = h >= 24 ? Math.floor(h / 24) + ' d ' + (h % 24) + ' h' : h + ' h ' + m + ' min'; e.append(b, ' · 28.12, 17:40');
+}
+if (!killIfExpired()) {
+  $('#app').hidden = false; updExp(); setInterval(updExp, 30000);
+  select(0); requestAnimationFrame(ts => { last = ts; loop(ts); });
+  (async () => { try { downloads = await window.claude.use('downloads'); } catch (e) { downloads = null; } })();
+}
+</script></body></html>
